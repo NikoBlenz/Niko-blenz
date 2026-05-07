@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Blenz Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #0A84FF;
+    --blue-dark: #0055CC;
+    --green: #30D158;
+    --yellow: #FFD60A;
+    --red: #FF453A;
+    --orange: #FF9F0A;
+    --bg: #F2F2F7;
+    --card: #FFFFFF;
+    --text: #1C1C1E;
+    --sub: #8E8E93;
+    --border: #E5E5EA;
+    --tag-bg: #F2F2F7;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 430px;
+    position: relative;
+    min-height: 100vh;
+    background: var(--bg);
+  }
+
+  /* Header */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(135deg, #0A84FF 0%, #0055CC 100%);
+    box-shadow: 0 2px 20px rgba(0,85,204,0.3);
+    padding: 14px 16px 12px;
+  }
+
+  .app-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+
+  .app-header p {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 2px;
+  }
+
+  /* Tab Bar */
+  .tab-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .tab-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 4px 8px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    gap: 3px;
+    position: relative;
+  }
+
+  .tab-btn .tab-icon { font-size: 20px; line-height: 1; }
+
+  .tab-btn .tab-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--sub);
+    letter-spacing: 0.1px;
+  }
+
+  .tab-btn.active .tab-label { color: var(--blue); }
+
+  .tab-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--blue);
+    display: none;
+  }
+
+  .tab-btn.active .tab-dot { display: block; }
+
+  /* Main content */
+  main {
+    padding: 16px 16px 96px;
+  }
+
+  /* Screen */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.2s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Section header */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .btn-add {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    margin-bottom: 14px;
+  }
+
+  /* Form */
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sub);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--blue);
+    background: #fff;
+  }
+
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  .form-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .form-row .btn-primary,
+  .form-row .btn-ghost-gray { flex: 1; }
+
+  /* Buttons */
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .btn-ghost-gray {
+    background: var(--bg);
+    color: var(--sub);
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .btn-ghost-red {
+    background: transparent;
+    color: var(--red);
+    border: 1.5px solid var(--red);
+    border-radius: 12px;
+    padding: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .btn-blue-outline {
+    background: transparent;
+    color: var(--blue);
+    border: 1.5px solid var(--blue);
+    border-radius: 12px;
+    padding: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  /* Stage/Group headers */
+  .stage-header {
+    background: var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    margin-top: 10px;
+  }
+
+  .stage-header:first-child { margin-top: 0; }
+
+  .stage-header-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stage-count {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .speed-header {
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    margin-top: 10px;
+  }
+
+  .speed-header:first-child { margin-top: 0; }
+
+  .speed-header-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .speed-count {
+    background: rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 2px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* List rows */
+  .list-row {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 13px 15px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: transform 0.1s, box-shadow 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .list-row:active { transform: scale(0.98); box-shadow: none; }
+
+  .list-row-info { flex: 1; }
+
+  .list-row-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .list-row-sub {
+    font-size: 13px;
+    margin-top: 2px;
+  }
+
+  .list-row-sub.blue { color: var(--blue); }
+  .list-row-sub.gray { color: var(--sub); }
+  .list-row-sub.red  { color: var(--red); }
+
+  .list-row-arrow {
+    color: var(--border);
+    font-size: 16px;
+    margin-left: 8px;
+  }
+
+  .empty-stage {
+    font-size: 13px;
+    color: #C7C7CC;
+    padding: 8px 15px 12px;
+  }
+
+  /* Back button */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--blue);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    margin-bottom: 14px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* Detail card */
+  .detail-name-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .detail-name-input {
+    flex: 1;
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    border: none;
+    background: transparent;
+    outline: none;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .stage-badge {
+    background: var(--text);
+    color: #fff;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .detail-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-field:last-of-type { border-bottom: none; }
+
+  .detail-field-icon { font-size: 16px; flex-shrink: 0; width: 20px; text-align: center; }
+
+  .detail-field-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+    min-width: 0;
+  }
+
+  .detail-field-input::placeholder { color: var(--sub); }
+
+  .detail-section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sub);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 14px 0 8px;
+  }
+
+  .detail-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+  }
+
+  .detail-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--bg);
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .detail-textarea:focus { border-color: var(--blue); background: #fff; }
+
+  .detail-action-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .detail-action-row .btn-primary,
+  .detail-action-row .btn-ghost-red,
+  .detail-action-row .btn-blue-outline { flex: 1; }
+
+  /* Overdue banner */
+  .overdue-banner {
+    background: var(--orange);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  /* Speed buttons */
+  .speed-btns {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .speed-btn {
+    flex: 1;
+    padding: 10px 4px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--sub);
+    transition: all 0.15s;
+  }
+
+  .speed-btn.active-walk { background: var(--red); color: #fff; }
+  .speed-btn.active-jog  { background: var(--orange); color: #fff; }
+  .speed-btn.active-run  { background: var(--green); color: #fff; }
+
+  /* Customer tags */
+  .tags-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .pref-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--tag-bg);
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .pref-tag-remove {
+    color: var(--sub);
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    padding: 0;
+    background: none;
+    border: none;
+    font-weight: 700;
+  }
+
+  /* Inline add row */
+  .inline-add-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 6px;
+  }
+
+  .inline-add-row input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .inline-add-row input:focus { border-color: var(--blue); background: #fff; }
+
+  .btn-inline-add {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Order history rows */
+  .order-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .order-row:last-of-type { border-bottom: none; }
+
+  .btn-remove-order {
+    background: none;
+    border: none;
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* Suggested products */
+  .suggestions-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 18px 0 10px;
+  }
+
+  .suggestion-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    margin-bottom: 10px;
+    border-left: 3px solid var(--blue);
+  }
+
+  .suggestion-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .suggestion-meta {
+    font-size: 12px;
+    color: var(--sub);
+    margin-top: 2px;
+  }
+
+  .suggestion-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .stag {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .stag-price { background: rgba(10,132,255,0.1); color: var(--blue); }
+  .stag-pv    { background: var(--tag-bg); color: var(--sub); }
+  .stag-cpd   { background: rgba(48,209,88,0.1); color: #1a8a3a; }
+
+  /* Calendar event cards */
+  .event-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    margin-bottom: 10px;
+    border-left: 4px solid var(--blue);
+  }
+
+  .event-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .event-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .btn-delete-event {
+    background: none;
+    border: none;
+    color: var(--red);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 0 0 8px;
+    line-height: 1;
+  }
+
+  .event-date { font-size: 13px; color: var(--blue); margin-top: 3px; }
+  .event-location { font-size: 13px; color: var(--sub); margin-top: 2px; }
+  .event-notes { font-size: 13px; color: var(--text); margin-top: 2px; }
+
+  .empty-text {
+    text-align: center;
+    color: var(--sub);
+    font-size: 15px;
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="app-header">
+    <h1>Blenz Network</h1>
+    <p>Your Business Command Center</p>
+  </header>
+
+  <main>
+    <!-- PROSPECTS SCREEN -->
+    <div id="screen-prospects" class="screen active">
+      <div id="prospects-list-view">
+        <div class="section-header">
+          <span class="section-title">Prospects</span>
+          <button class="btn-add" onclick="toggleProspectForm()">+ Add</button>
+        </div>
+        <div id="prospect-form-wrap" style="display:none">
+          <div class="card">
+            <div class="form-group"><label>Name</label><input id="pf-name" type="text" placeholder="Full name"></div>
+            <div class="form-group"><label>Phone</label><input id="pf-phone" type="text" placeholder="555-0000"></div>
+            <div class="form-group"><label>Occupation</label><input id="pf-occ" type="text" placeholder="e.g. Teacher"></div>
+            <div class="form-group"><label>Met At</label><input id="pf-met" type="text" placeholder="e.g. Gym"></div>
+            <div class="form-group">
+              <label>Stage</label>
+              <select id="pf-stage">
+                <option>DTM</option><option>MG One</option><option>Board Plan</option>
+                <option>Follow-Up 1</option><option>Board Plan 2</option><option>Follow-Up 2</option>
+                <option>Budget Session</option><option>Launch</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Follow-Up Date</label><input id="pf-date" type="date"></div>
+            <div class="form-row">
+              <button class="btn-primary" onclick="saveProspect()">Save</button>
+              <button class="btn-ghost-gray" onclick="toggleProspectForm()">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div id="prospects-stage-list"></div>
+      </div>
+      <div id="prospect-detail" style="display:none"></div>
+    </div>
+
+    <!-- IBOs SCREEN -->
+    <div id="screen-ibos" class="screen">
+      <div id="ibos-list-view">
+        <div class="section-header">
+          <span class="section-title">IBOs</span>
+          <button class="btn-add" onclick="toggleIBOForm()">+ Add</button>
+        </div>
+        <div id="ibo-form-wrap" style="display:none">
+          <div class="card">
+            <div class="form-group"><label>Name</label><input id="if-name" type="text" placeholder="Full name"></div>
+            <div class="form-group"><label>Phone</label><input id="if-phone" type="text" placeholder="555-0000"></div>
+            <div class="form-group">
+              <label>Speed</label>
+              <select id="if-speed">
+                <option>Walk</option><option>Jog</option><option>Run</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Last Check-In</label><input id="if-date" type="date"></div>
+            <div class="form-row">
+              <button class="btn-primary" onclick="saveIBO()">Save</button>
+              <button class="btn-ghost-gray" onclick="toggleIBOForm()">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div id="ibos-speed-list"></div>
+      </div>
+      <div id="ibo-detail" style="display:none"></div>
+    </div>
+
+    <!-- CUSTOMERS SCREEN -->
+    <div id="screen-customers" class="screen">
+      <div id="customers-list-view">
+        <div class="section-header">
+          <span class="section-title">Customers</span>
+          <button class="btn-add" onclick="toggleCustomerForm()">+ Add</button>
+        </div>
+        <div id="customer-form-wrap" style="display:none">
+          <div class="card">
+            <div class="form-group"><label>Name</label><input id="cf-name" type="text" placeholder="Full name"></div>
+            <div class="form-group"><label>Phone</label><input id="cf-phone" type="text" placeholder="555-0000"></div>
+            <div class="form-row">
+              <button class="btn-primary" onclick="saveCustomer()">Save</button>
+              <button class="btn-ghost-gray" onclick="toggleCustomerForm()">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div id="customers-rows"></div>
+      </div>
+      <div id="customer-detail" style="display:none"></div>
+    </div>
+
+    <!-- CALENDAR SCREEN -->
+    <div id="screen-calendar" class="screen">
+      <div class="section-header">
+        <span class="section-title">Calendar</span>
+        <button class="btn-add" onclick="toggleEventForm()">+ Event</button>
+      </div>
+      <div id="event-form-wrap" style="display:none">
+        <div class="card">
+          <div class="form-group"><label>Title *</label><input id="ef-title" type="text" placeholder="e.g. MGOne Meeting"></div>
+          <div class="form-group"><label>Date *</label><input id="ef-date" type="date"></div>
+          <div class="form-group"><label>Time</label><input id="ef-time" type="time"></div>
+          <div class="form-group"><label>Location</label><input id="ef-loc" type="text" placeholder="e.g. Starbucks on Main"></div>
+          <div class="form-group"><label>Notes</label><input id="ef-notes" type="text" placeholder="Optional notes"></div>
+          <div class="form-row">
+            <button class="btn-primary" onclick="saveEvent()">Save</button>
+            <button class="btn-ghost-gray" onclick="toggleEventForm()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <div id="events-list"></div>
+    </div>
+  </main>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('prospects')" id="tab-prospects">
+      <span class="tab-icon">👥</span>
+      <span class="tab-label">Prospects</span>
+      <span class="tab-dot"></span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('ibos')" id="tab-ibos">
+      <span class="tab-icon">🚀</span>
+      <span class="tab-label">IBOs</span>
+      <span class="tab-dot"></span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('customers')" id="tab-customers">
+      <span class="tab-icon">🛍️</span>
+      <span class="tab-label">Customers</span>
+      <span class="tab-dot"></span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('calendar')" id="tab-calendar">
+      <span class="tab-icon">📅</span>
+      <span class="tab-label">Calendar</span>
+      <span class="tab-dot"></span>
+    </button>
+  </nav>
+</div>
+
+<script>
+// ─── Helpers ────────────────────────────────────────────────────────────────
+function e(id) { return document.getElementById(id); }
+function h(el, html) { el.innerHTML = html; }
+
+function daysSince(dateString) {
+  if (!dateString) return 999;
+  const then = new Date(dateString + 'T00:00:00');
+  const now  = new Date();
+  return Math.floor((now - then) / 86400000);
+}
+
+function fmt(dateString) {
+  if (!dateString) return '';
+  const [y, m, d] = dateString.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[parseInt(m,10)-1] + ' ' + parseInt(d,10) + ', ' + y;
+}
+
+function fmtTime(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':');
+  const hr = parseInt(h,10);
+  const ampm = hr >= 12 ? 'PM' : 'AM';
+  return (hr % 12 || 12) + ':' + m + ' ' + ampm;
+}
+
+function uid() { return Date.now() + Math.random(); }
+
+// ─── Data ────────────────────────────────────────────────────────────────────
+const STAGES = ['DTM','MG One','Board Plan','Follow-Up 1','Board Plan 2','Follow-Up 2','Budget Session','Launch'];
+
+const PRODUCTS = [
+  { name:"Double X Multivitamin",        brand:"Nutrilite",          category:"Daily Foundation",  price:"$57.60",  pv:16.79, cpd:"$0.96" },
+  { name:"Hydrating System Bundle",      brand:"Artistry",           category:"Skin Care",         price:"$90.00",  pv:26.23, cpd:"" },
+  { name:"XS Energy Drinks (12 flavors)",brand:"XS",                 category:"Energy Drinks",     price:"$29.70",  pv:8.66,  cpd:"~$2.50" },
+  { name:"XS Grass-Fed Whey Protein",    brand:"XS",                 category:"Sports Nutrition",  price:"$44.10",  pv:12.86, cpd:"" },
+  { name:"Immunity Pack",                brand:"Nutrilite",          category:"Immunity",          price:"$29.70",  pv:8.66,  cpd:"$1.49" },
+  { name:"Balance Within Probiotic",     brand:"Nutrilite",          category:"Gut & Digestion",   price:"$28.00",  pv:8.16,  cpd:"$0.93" },
+  { name:"Perfect Pack",                 brand:"Nutrilite",          category:"Daily Foundation",  price:"$150.30", pv:43.82, cpd:"$5.01" },
+  { name:"Vitamin C Extended Release",   brand:"Nutrilite",          category:"Immunity",          price:"$48.60",  pv:14.17, cpd:"$0.27" },
+  { name:"Sleep Health",                 brand:"Nutrilite",          category:"Stress & Sleep",    price:"$25.20",  pv:7.35,  cpd:"$0.84" },
+  { name:"Lion's Mane Mushroom",         brand:"Nutrilite Organics", category:"Brain & Focus",     price:"$30.60",  pv:8.92,  cpd:"$1.02" },
+  { name:"Firming Ultra Lifting Cream",  brand:"Artistry",           category:"Skin Care",         price:"$63.00",  pv:18.37, cpd:"" },
+  { name:"XS Pre-Workout Boost",         brand:"XS",                 category:"Sports Nutrition",  price:"$35.10",  pv:10.23, cpd:"" },
+  { name:"Digestive Enzyme",             brand:"Nutrilite",          category:"Gut & Digestion",   price:"$35.10",  pv:10.23, cpd:"$0.59" },
+  { name:"Balancing System Bundle",      brand:"Artistry",           category:"Skin Care",         price:"$90.00",  pv:26.23, cpd:"" },
+  { name:"XS Sports Protein Shakes",     brand:"XS",                 category:"Sports Nutrition",  price:"$44.10",  pv:12.86, cpd:"" }
+];
+
+let prospects = [
+  { id:uid(), name:"Marcus Rivera",    phone:"555-1234", occupation:"Teacher",   metAt:"Gym",               stage:"MG One",    followUpDate:"2026-05-10", notes:"Very interested, asked a lot of questions." },
+  { id:uid(), name:"Jasmine Lee",      phone:"555-5678", occupation:"Nurse",     metAt:"Coffee shop",        stage:"Follow-Up 1", followUpDate:"2026-05-07", notes:"Has concerns about time commitment." },
+  { id:uid(), name:"Derek Thompson",   phone:"555-9012", occupation:"Engineer",  metAt:"Church",            stage:"DTM",       followUpDate:"2026-05-12", notes:"" },
+  { id:uid(), name:"Aisha Johnson",    phone:"555-3456", occupation:"Sales Rep", metAt:"Networking event",  stage:"Board Plan", followUpDate:"2026-05-08", notes:"Excited about income potential." },
+  { id:uid(), name:"Carlos Mendez",    phone:"555-7890", occupation:"Contractor",metAt:"Barbershop",        stage:"Launch",    followUpDate:"",           notes:"Ready to go!" }
+];
+
+let ibos = [
+  { id:uid(), name:"Tanya Williams", phone:"555-1111", speed:"Run",  lastCheckIn:"2026-05-03", notes:"Crushing it—recruited 2 people this week." },
+  { id:uid(), name:"Brian Scott",    phone:"555-2222", speed:"Jog",  lastCheckIn:"2026-04-25", notes:"Needs help with follow-up skills." },
+  { id:uid(), name:"Priya Patel",    phone:"555-3333", speed:"Walk", lastCheckIn:"2026-04-20", notes:"Busy with family, checking in monthly." },
+  { id:uid(), name:"James O'Brien",  phone:"555-4444", speed:"Run",  lastCheckIn:"2026-05-04", notes:"Attending every board plan." }
+];
+
+let customers = [
+  { id:uid(), name:"Sandra Kim",   phone:"555-6666", preferences:["Skin Care","Daily Foundation"], orders:["Double X Multivitamin","Hydrating System Bundle"], notes:"" },
+  { id:uid(), name:"Mike Torres",  phone:"555-7777", preferences:["Sports Nutrition","Energy Drinks"], orders:["XS Energy Drinks","XS Grass-Fed Whey Protein"], notes:"Orders every month." },
+  { id:uid(), name:"Linda Brown",  phone:"555-8888", preferences:["Immunity","Gut & Digestion"], orders:["Immunity Pack","Balance Within Probiotic"], notes:"" }
+];
+
+let events = [
+  { id:uid(), title:"MGOne - Marcus Rivera",      date:"2026-05-10", time:"10:00", location:"Starbucks on Main", notes:"" },
+  { id:uid(), title:"Board Plan - John's Seminar",date:"2026-05-08", time:"18:00", location:"Marriott Hotel",    notes:"Bring Jasmine & Derek" },
+  { id:uid(), title:"Follow-Up 1 - Aisha Johnson",date:"2026-05-07", time:"14:00", location:"Coffee Bean",       notes:"" }
+];
+
+// ─── Tab Switching ────────────────────────────────────────────────────────────
+const TABS = ['prospects','ibos','customers','calendar'];
+const RENDERS = { prospects: renderProspects, ibos: renderIBOs, customers: renderCustomers, calendar: renderCalendar };
+
+function switchTab(tab) {
+  TABS.forEach(t => {
+    e('screen-'+t).classList.remove('active');
+    e('tab-'+t).classList.remove('active');
+  });
+  e('screen-'+tab).classList.add('active');
+  e('tab-'+tab).classList.add('active');
+  RENDERS[tab]();
+}
+
+// ─── PROSPECTS ────────────────────────────────────────────────────────────────
+let selectedProspectId = null;
+
+function toggleProspectForm() {
+  const wrap = e('prospect-form-wrap');
+  wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+  if (wrap.style.display === 'none') {
+    ['pf-name','pf-phone','pf-occ','pf-met','pf-date'].forEach(id => e(id).value = '');
+    e('pf-stage').value = 'DTM';
+  }
+}
+
+function saveProspect() {
+  const name = e('pf-name').value.trim();
+  if (!name) { alert('Name is required.'); return; }
+  prospects.push({
+    id: uid(),
+    name,
+    phone: e('pf-phone').value.trim(),
+    occupation: e('pf-occ').value.trim(),
+    metAt: e('pf-met').value.trim(),
+    stage: e('pf-stage').value,
+    followUpDate: e('pf-date').value,
+    notes: ''
+  });
+  toggleProspectForm();
+  renderProspects();
+}
+
+function renderProspects() {
+  const listEl = e('prospects-stage-list');
+  let html = '';
+  STAGES.forEach(stage => {
+    const group = prospects.filter(p => p.stage === stage);
+    html += `<div class="stage-header"><span class="stage-header-name">${stage}</span><span class="stage-count">${group.length}</span></div>`;
+    if (group.length === 0) {
+      html += `<div class="empty-stage">No prospects at this stage</div>`;
+    } else {
+      group.forEach(p => {
+        const subText = p.followUpDate
+          ? `<div class="list-row-sub blue">Follow-up: ${fmt(p.followUpDate)}</div>`
+          : `<div class="list-row-sub gray">No follow-up set</div>`;
+        html += `<div class="list-row" onclick="openProspect('${p.id}')">
+          <div class="list-row-info">
+            <div class="list-row-name">${esc(p.name)}</div>
+            ${subText}
+          </div>
+          <span class="list-row-arrow">›</span>
+        </div>`;
+      });
+    }
+  });
+  h(listEl, html);
+}
+
+function openProspect(id) {
+  selectedProspectId = id;
+  e('prospects-list-view').style.display = 'none';
+  e('prospect-detail').style.display = 'block';
+  renderProspectDetail();
+}
+
+function renderProspectDetail() {
+  const p = prospects.find(x => x.id === selectedProspectId);
+  if (!p) return;
+  const stageIdx = STAGES.indexOf(p.stage);
+  const isLast = stageIdx === STAGES.length - 1;
+  const stageOptions = STAGES.map(s => `<option${s===p.stage?' selected':''}>${s}</option>`).join('');
+
+  const nextBtn = isLast ? '' : `<button class="btn-blue-outline" onclick="nextStage()">Next Stage →</button>`;
+
+  e('prospect-detail').innerHTML = `
+    <button class="back-btn" onclick="backToProspects()">← Prospects</button>
+    <div class="card">
+      <div class="detail-name-row">
+        <input class="detail-name-input" value="${esc(p.name)}" oninput="updateProspect('name',this.value)" placeholder="Name">
+        <span class="stage-badge">${esc(p.stage)}</span>
+      </div>
+      <div class="detail-field">
+        <span class="detail-field-icon">📞</span>
+        <input class="detail-field-input" value="${esc(p.phone)}" placeholder="Phone" oninput="updateProspect('phone',this.value)">
+      </div>
+      <div class="detail-field">
+        <span class="detail-field-icon">💼</span>
+        <input class="detail-field-input" value="${esc(p.occupation)}" placeholder="Occupation" oninput="updateProspect('occupation',this.value)">
+      </div>
+      <div class="detail-field">
+        <span class="detail-field-icon">📍</span>
+        <input class="detail-field-input" value="${esc(p.metAt)}" placeholder="Met At" oninput="updateProspect('metAt',this.value)">
+      </div>
+      <div class="detail-field">
+        <span class="detail-field-icon">📅</span>
+        <input class="detail-field-input" type="date" value="${p.followUpDate}" oninput="updateProspect('followUpDate',this.value)">
+      </div>
+      <div class="detail-section-label" style="margin-top:14px">📝 Notes</div>
+      <textarea class="detail-textarea" oninput="updateProspect('notes',this.value)" placeholder="Add notes...">${esc(p.notes)}</textarea>
+      <div class="detail-section-label">Stage</div>
+      <select class="detail-select" onchange="updateProspectStage(this.value)">${stageOptions}</select>
+      <div class="detail-action-row">
+        ${nextBtn}
+        <button class="btn-ghost-red" onclick="deleteProspect()">Delete</button>
+      </div>
+    </div>`;
+}
+
+function updateProspect(field, value) {
+  const p = prospects.find(x => x.id === selectedProspectId);
+  if (p) p[field] = value;
+}
+
+function updateProspectStage(value) {
+  const p = prospects.find(x => x.id === selectedProspectId);
+  if (p) { p.stage = value; renderProspectDetail(); }
+}
+
+function nextStage() {
+  const p = prospects.find(x => x.id === selectedProspectId);
+  if (!p) return;
+  const idx = STAGES.indexOf(p.stage);
+  if (idx < STAGES.length - 1) { p.stage = STAGES[idx + 1]; renderProspectDetail(); }
+}
+
+function deleteProspect() {
+  if (!confirm('Delete this prospect?')) return;
+  prospects = prospects.filter(x => x.id !== selectedProspectId);
+  backToProspects();
+}
+
+function backToProspects() {
+  e('prospects-list-view').style.display = 'block';
+  e('prospect-detail').style.display = 'none';
+  selectedProspectId = null;
+  renderProspects();
+}
+
+// ─── IBOs ─────────────────────────────────────────────────────────────────────
+let selectedIBOId = null;
+const SPEED_ORDER = ['Run','Jog','Walk'];
+const SPEED_COLORS = { Run:'#30D158', Jog:'#FF9F0A', Walk:'#FF453A' };
+const SPEED_ICONS  = { Run:'🟢', Jog:'🟡', Walk:'🔴' };
+
+function toggleIBOForm() {
+  const wrap = e('ibo-form-wrap');
+  wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+  if (wrap.style.display === 'none') {
+    ['if-name','if-phone','if-date'].forEach(id => e(id).value = '');
+    e('if-speed').value = 'Walk';
+  }
+}
+
+function saveIBO() {
+  const name = e('if-name').value.trim();
+  if (!name) { alert('Name is required.'); return; }
+  ibos.push({
+    id: uid(),
+    name,
+    phone: e('if-phone').value.trim(),
+    speed: e('if-speed').value,
+    lastCheckIn: e('if-date').value,
+    notes: ''
+  });
+  toggleIBOForm();
+  renderIBOs();
+}
+
+function renderIBOs() {
+  const listEl = e('ibos-speed-list');
+  let html = '';
+  SPEED_ORDER.forEach(speed => {
+    const group = ibos.filter(i => i.speed === speed);
+    if (group.length === 0) return;
+    html += `<div class="speed-header" style="background:${SPEED_COLORS[speed]}">
+      <span class="speed-header-name">${SPEED_ICONS[speed]} ${speed}</span>
+      <span class="speed-count">${group.length}</span>
+    </div>`;
+    group.forEach(ib => {
+      const days = daysSince(ib.lastCheckIn);
+      const overdue = days >= 7;
+      const subText = overdue
+        ? `<div class="list-row-sub red">⚠️ Last: ${fmt(ib.lastCheckIn)}</div>`
+        : `<div class="list-row-sub gray">Last: ${fmt(ib.lastCheckIn) || 'Not set'}</div>`;
+      html += `<div class="list-row" onclick="openIBO('${ib.id}')">
+        <div class="list-row-info">
+          <div class="list-row-name">${esc(ib.name)}</div>
+          ${subText}
+        </div>
+        <span class="list-row-arrow">›</span>
+      </div>`;
+    });
+  });
+  h(listEl, html);
+}
+
+function openIBO(id) {
+  selectedIBOId = id;
+  e('ibos-list-view').style.display = 'none';
+  e('ibo-detail').style.display = 'block';
+  renderIBODetail();
+}
+
+function renderIBODetail() {
+  const ib = ibos.find(x => x.id === selectedIBOId);
+  if (!ib) return;
+  const days = daysSince(ib.lastCheckIn);
+  const overdue = days >= 7;
+  const banner = overdue ? `<div class="overdue-banner">⚠️ Check-in overdue · ${days} days ago</div>` : '';
+
+  const speedBtns = ['Walk','Jog','Run'].map(s => {
+    const cls = ib.speed === s ? `active-${s.toLowerCase()}` : '';
+    return `<button class="speed-btn ${cls}" onclick="setIBOSpeed('${s}')">${SPEED_ICONS[s]} ${s}</button>`;
+  }).join('');
+
+  e('ibo-detail').innerHTML = `
+    <button class="back-btn" onclick="backToIBOs()">← IBOs</button>
+    <div class="card">
+      <div class="detail-name-row">
+        <input class="detail-name-input" value="${esc(ib.name)}" oninput="updateIBO('name',this.value)" placeholder="Name">
+      </div>
+      ${banner}
+      <div class="detail-field">
+        <span class="detail-field-icon">📞</span>
+        <input class="detail-field-input" value="${esc(ib.phone)}" placeholder="Phone" oninput="updateIBO('phone',this.value)">
+      </div>
+      <div class="detail-field">
+        <span class="detail-field-icon">📅</span>
+        <input class="detail-field-input" type="date" value="${ib.lastCheckIn}" oninput="updateIBOCheckIn(this.value)">
+      </div>
+      <div class="detail-section-label">Speed Level</div>
+      <div class="speed-btns">${speedBtns}</div>
+      <div class="detail-section-label" style="margin-top:14px">📝 Notes & Updates</div>
+      <textarea class="detail-textarea" oninput="updateIBO('notes',this.value)" placeholder="Track progress, wins, needs...">${esc(ib.notes)}</textarea>
+      <div class="detail-action-row">
+        <button class="btn-primary" onclick="backToIBOs()">Done</button>
+        <button class="btn-ghost-red" onclick="deleteIBO()">Delete</button>
+      </div>
+    </div>`;
+}
+
+function updateIBO(field, value) {
+  const ib = ibos.find(x => x.id === selectedIBOId);
+  if (ib) ib[field] = value;
+}
+
+function updateIBOCheckIn(value) {
+  const ib = ibos.find(x => x.id === selectedIBOId);
+  if (ib) { ib.lastCheckIn = value; renderIBODetail(); }
+}
+
+function setIBOSpeed(speed) {
+  const ib = ibos.find(x => x.id === selectedIBOId);
+  if (ib) { ib.speed = speed; renderIBODetail(); }
+}
+
+function deleteIBO() {
+  if (!confirm('Delete this IBO?')) return;
+  ibos = ibos.filter(x => x.id !== selectedIBOId);
+  backToIBOs();
+}
+
+function backToIBOs() {
+  e('ibos-list-view').style.display = 'block';
+  e('ibo-detail').style.display = 'none';
+  selectedIBOId = null;
+  renderIBOs();
+}
+
+// ─── CUSTOMERS ────────────────────────────────────────────────────────────────
+let selectedCustomerId = null;
+
+function toggleCustomerForm() {
+  const wrap = e('customer-form-wrap');
+  wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+  if (wrap.style.display === 'none') {
+    ['cf-name','cf-phone'].forEach(id => e(id).value = '');
+  }
+}
+
+function saveCustomer() {
+  const name = e('cf-name').value.trim();
+  if (!name) { alert('Name is required.'); return; }
+  customers.push({
+    id: uid(),
+    name,
+    phone: e('cf-phone').value.trim(),
+    preferences: [],
+    orders: [],
+    notes: ''
+  });
+  toggleCustomerForm();
+  renderCustomers();
+}
+
+function renderCustomers() {
+  const listEl = e('customers-rows');
+  if (customers.length === 0) { h(listEl, '<div class="empty-text">No customers yet</div>'); return; }
+  let html = '';
+  customers.forEach(c => {
+    const prefText = c.preferences.length ? c.preferences.join(', ') : 'No preferences set';
+    html += `<div class="list-row" onclick="openCustomer('${c.id}')">
+      <div class="list-row-info">
+        <div class="list-row-name">${esc(c.name)}</div>
+        <div class="list-row-sub gray">${esc(prefText)}</div>
+      </div>
+      <span class="list-row-arrow">›</span>
+    </div>`;
+  });
+  h(listEl, html);
+}
+
+function openCustomer(id) {
+  selectedCustomerId = id;
+  e('customers-list-view').style.display = 'none';
+  e('customer-detail').style.display = 'block';
+  renderCustomerDetail();
+}
+
+function renderCustomerDetail() {
+  const c = customers.find(x => x.id === selectedCustomerId);
+  if (!c) return;
+
+  const prefTags = c.preferences.map((pr, i) =>
+    `<span class="pref-tag">${esc(pr)}<button class="pref-tag-remove" onclick="removePref(${i})">✕</button></span>`
+  ).join('');
+
+  const orderRows = c.orders.map((o, i) =>
+    `<div class="order-row"><span>• ${esc(o)}</span><button class="btn-remove-order" onclick="removeOrder(${i})">Remove</button></div>`
+  ).join('');
+
+  const suggestions = getSuggested(c);
+  let suggestHtml = '';
+  if (suggestions.length > 0) {
+    suggestHtml = `<div class="suggestions-title">✨ Suggested Products</div>`;
+    suggestions.forEach(p => {
+      const cpdTag = p.cpd ? `<span class="stag stag-cpd">~${p.cpd}/day</span>` : '';
+      suggestHtml += `<div class="suggestion-card">
+        <div class="suggestion-name">${esc(p.name)}</div>
+        <div class="suggestion-meta">${esc(p.brand)} · ${esc(p.category)}</div>
+        <div class="suggestion-tags">
+          <span class="stag stag-price">${p.price}</span>
+          <span class="stag stag-pv">${p.pv} PV</span>
+          ${cpdTag}
+        </div>
+      </div>`;
+    });
+  }
+
+  e('customer-detail').innerHTML = `
+    <button class="back-btn" onclick="backToCustomers()">← Customers</button>
+    <div class="card">
+      <div class="detail-name-row">
+        <input class="detail-name-input" value="${esc(c.name)}" oninput="updateCustomer('name',this.value)" placeholder="Name">
+      </div>
+      <div class="detail-field">
+        <span class="detail-field-icon">📞</span>
+        <input class="detail-field-input" value="${esc(c.phone)}" placeholder="Phone" oninput="updateCustomer('phone',this.value)">
+      </div>
+      <div class="detail-section-label">🏷 Preferences</div>
+      <div class="tags-wrap" id="pref-tags-wrap">${prefTags}</div>
+      <div class="inline-add-row">
+        <input id="pref-input" type="text" placeholder="e.g. Skin Care" onkeydown="if(event.key==='Enter')addPref()">
+        <button class="btn-inline-add" onclick="addPref()">Add</button>
+      </div>
+      <div class="detail-section-label" style="margin-top:14px">📦 Order History</div>
+      <div id="order-rows-wrap">${orderRows || '<div style="color:var(--sub);font-size:13px;padding:4px 0">No orders yet</div>'}</div>
+      <div class="inline-add-row">
+        <input id="order-input" type="text" placeholder="Product name" onkeydown="if(event.key==='Enter')addOrder()">
+        <button class="btn-inline-add" onclick="addOrder()">Add</button>
+      </div>
+      <div class="detail-section-label" style="margin-top:14px">📝 Notes</div>
+      <textarea class="detail-textarea" oninput="updateCustomer('notes',this.value)" placeholder="Notes...">${esc(c.notes)}</textarea>
+      <div style="margin-top:16px">
+        <button class="btn-ghost-red" style="width:100%" onclick="deleteCustomer()">Delete Customer</button>
+      </div>
+    </div>
+    ${suggestHtml}`;
+}
+
+function updateCustomer(field, value) {
+  const c = customers.find(x => x.id === selectedCustomerId);
+  if (c) c[field] = value;
+}
+
+function addPref() {
+  const input = e('pref-input');
+  const val = input.value.trim();
+  if (!val) return;
+  const c = customers.find(x => x.id === selectedCustomerId);
+  if (c) { c.preferences.push(val); input.value = ''; renderCustomerDetail(); }
+}
+
+function removePref(idx) {
+  const c = customers.find(x => x.id === selectedCustomerId);
+  if (c) { c.preferences.splice(idx, 1); renderCustomerDetail(); }
+}
+
+function addOrder() {
+  const input = e('order-input');
+  const val = input.value.trim();
+  if (!val) return;
+  const c = customers.find(x => x.id === selectedCustomerId);
+  if (c) { c.orders.push(val); input.value = ''; renderCustomerDetail(); }
+}
+
+function removeOrder(idx) {
+  const c = customers.find(x => x.id === selectedCustomerId);
+  if (c) { c.orders.splice(idx, 1); renderCustomerDetail(); }
+}
+
+function deleteCustomer() {
+  if (!confirm('Delete this customer?')) return;
+  customers = customers.filter(x => x.id !== selectedCustomerId);
+  backToCustomers();
+}
+
+function backToCustomers() {
+  e('customers-list-view').style.display = 'block';
+  e('customer-detail').style.display = 'none';
+  selectedCustomerId = null;
+  renderCustomers();
+}
+
+function getSuggested(customer) {
+  return PRODUCTS
+    .filter(p => customer.preferences.includes(p.category) && !customer.orders.includes(p.name))
+    .slice(0, 4);
+}
+
+// ─── CALENDAR ─────────────────────────────────────────────────────────────────
+function toggleEventForm() {
+  const wrap = e('event-form-wrap');
+  wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+  if (wrap.style.display === 'none') {
+    ['ef-title','ef-date','ef-time','ef-loc','ef-notes'].forEach(id => e(id).value = '');
+  }
+}
+
+function saveEvent() {
+  const title = e('ef-title').value.trim();
+  const date  = e('ef-date').value;
+  if (!title) { alert('Title is required.'); return; }
+  if (!date)  { alert('Date is required.'); return; }
+  events.push({
+    id: uid(),
+    title,
+    date,
+    time:     e('ef-time').value,
+    location: e('ef-loc').value.trim(),
+    notes:    e('ef-notes').value.trim()
+  });
+  events.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  toggleEventForm();
+  renderCalendar();
+}
+
+function deleteEvent(id) {
+  if (!confirm('Delete this event?')) return;
+  events = events.filter(x => x.id !== id);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const listEl = e('events-list');
+  if (events.length === 0) { h(listEl, '<div class="empty-text">No events yet</div>'); return; }
+  const sorted = [...events].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  let html = '';
+  sorted.forEach(ev => {
+    const timeStr = ev.time ? ' · ' + fmtTime(ev.time) : '';
+    const locLine  = ev.location ? `<div class="event-location">📍 ${esc(ev.location)}</div>` : '';
+    const notesLine= ev.notes    ? `<div class="event-notes">📝 ${esc(ev.notes)}</div>`    : '';
+    html += `<div class="event-card">
+      <div class="event-header">
+        <span class="event-title">${esc(ev.title)}</span>
+        <button class="btn-delete-event" onclick="deleteEvent('${ev.id}')">✕</button>
+      </div>
+      <div class="event-date">📅 ${fmt(ev.date)}${timeStr}</div>
+      ${locLine}
+      ${notesLine}
+    </div>`;
+  });
+  h(listEl, html);
+}
+
+// ─── Escape helper ────────────────────────────────────────────────────────────
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+renderProspects();
+renderCalendar();
+</script>
+</body>
+</html>
